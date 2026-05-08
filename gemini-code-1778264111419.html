@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POV Power-Up Review</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #game-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 90%; max-width: 600px; text-align: center; }
+        .hidden { display: none; }
+        h1 { color: #2c3e50; margin-top: 0; }
+        #passage { font-style: italic; background: #eef2f3; padding: 20px; border-left: 5px solid #3498db; margin: 20px 0; font-size: 1.1rem; line-height: 1.5; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button { padding: 15px; font-size: 1rem; cursor: pointer; border: none; border-radius: 8px; transition: 0.2s; background: #3498db; color: white; }
+        button:hover { background: #2980b9; transform: translateY(-2px); }
+        #feedback { margin-top: 20px; font-weight: bold; font-size: 1.2rem; }
+        .correct { color: #27ae60; }
+        .wrong { color: #e74c3c; }
+        #score-display { margin-bottom: 10px; color: #7f8c8d; font-weight: bold; }
+        #progress-bar { height: 10px; background: #ddd; border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+        #progress-fill { height: 100%; background: #3498db; width: 0%; transition: 0.4s; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="start-screen">
+        <h1>POV Power-Up!</h1>
+        <p>Identify the correct Point of View to win.</p>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="score-display">Question: <span id="q-num">1</span>/5 | Score: <span id="score">0</span></div>
+        <div id="progress-bar"><div id="progress-fill"></div></div>
+        <div id="passage">Passage goes here...</div>
+        <div class="options-grid">
+            <button onclick="checkAnswer(0)">1st Person</button>
+            <button onclick="checkAnswer(1)">2nd Person</button>
+            <button onclick="checkAnswer(2)">3rd Person Limited</button>
+            <button onclick="checkAnswer(3)">3rd Person Omniscient</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <div id="end-screen" class="hidden">
+        <h1>Game Over!</h1>
+        <p>Your final score: <span id="final-score">0</span>/5</p>
+        <button onclick="location.reload()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "I walked down the street feeling the cold wind bite at my nose. I wondered if I should have stayed home.", a: 0 },
+        { q: "First, you should preheat the oven to 350 degrees. Then, you grab the mixing bowl.", a: 1 },
+        { q: "Sarah watched the clock, feeling nervous about the test. Beside her, Leo looked calm, though she didn't know he was actually terrified too.", a: 3 },
+        { q: "Marcus sprinted for the bus. He felt his heart pounding and hoped he wouldn't be late for his first day.", a: 2 },
+        { q: "The birds sang in the trees. We decided it was a perfect day for a picnic, so I grabbed the basket.", a: 0 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    function startGame() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQ];
+        document.getElementById('passage').innerText = q.q;
+        document.getElementById('q-num').innerText = currentQ + 1;
+        document.getElementById('progress-fill').style.width = ((currentQ) / questions.length * 100) + "%";
+        document.getElementById('feedback').innerText = "";
+    }
+
+    function checkAnswer(choice) {
+        const feedback = document.getElementById('feedback');
+        if (choice === questions[currentQ].a) {
+            score++;
+            feedback.innerText = "Correct! 🎉";
+            feedback.className = "correct";
+        } else {
+            feedback.innerText = "Not quite! 🔍";
+            feedback.className = "wrong";
+        }
+        
+        document.getElementById('score').innerText = score;
+        
+        setTimeout(() => {
+            currentQ++;
+            if (currentQ < questions.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }, 1500);
+    }
+
+    function showEndScreen() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+        document.getElementById('final-score').innerText = score;
+    }
+</script>
+
+</body>
+</html>
